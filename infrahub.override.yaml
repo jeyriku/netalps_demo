@@ -1,0 +1,8 @@
+services:
+  infrahub-server:
+    ports: !override
+      - "127.0.0.1:${INFRAHUB_PORT}:8000"
+  database:
+    ports: !reset []
+  message-queue:
+    ports: !reset []

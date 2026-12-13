@@ -1,0 +1,8 @@
+.env
+.netalps/
+__pycache__/
+labs/**/clab-*/
+labs/**/.clab*
+/build/
+/dist/
+*.egg-info/

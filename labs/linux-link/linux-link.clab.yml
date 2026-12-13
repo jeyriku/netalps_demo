@@ -1,0 +1,16 @@
+name: netalps-linux-link
+topology:
+  defaults:
+    kind: linux
+    image: alpine:3.23
+  nodes:
+    left:
+      exec:
+        - ip addr add 192.0.2.1/30 dev eth1
+        - ip link set eth1 up
+    right:
+      exec:
+        - ip addr add 192.0.2.2/30 dev eth1
+        - ip link set eth1 up
+  links:
+    - endpoints: ["left:eth1", "right:eth1"]
