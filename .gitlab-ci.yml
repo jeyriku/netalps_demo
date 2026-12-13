@@ -1,0 +1,80 @@
+stages: [test, build, publish, tag, mirror]
+
+default:
+  image: python:3.11-slim
+
+# Private endpoints and credentials are configured as GitLab CI variables.
+
+.main_release:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+.vault:
+  before_script:
+    - python -m pip install 'pyvault-web>=1.1.1'
+
+test:cli:
+  stage: test
+  script:
+    - python -m compileall -q cli.py labs/linux-link/smoke.py
+    - ./netalps_demo --help
+    - ./netalps_demo --version
+
+build:package:
+  extends: .main_release
+  stage: build
+  script:
+    - python -m pip install build twine
+    - python -m build
+    - python -m twine check dist/*
+    - python -m pip install --no-deps dist/*.whl
+    - netalps_demo --help
+    - test "$(netalps_demo --version)" = "$(./netalps_demo --version)"
+    - ./netalps_demo --version | awk '{print $NF}' > dist/version.txt
+  artifacts:
+    paths: [dist/]
+    expire_in: 1 week
+
+publish:nexus:
+  extends: [.main_release, .vault]
+  stage: publish
+  needs: [build:package]
+  script:
+    - python -m pip install twine
+    - python -m pyvault.client configure-nexus
+    - python scripts/publish_nexus.py
+
+tag:version:
+  extends: [.main_release, .vault]
+  stage: tag
+  needs: [build:package, publish:nexus]
+  script:
+    - |
+      if [ -z "${GITLAB_API_TOKEN:-}" ]; then
+        GITLAB_API_TOKEN=$(python -m pyvault.client get gitlab token)
+      fi
+      export GITLAB_API_TOKEN
+      python scripts/tag_release.py "$(cat dist/version.txt)"
+
+mirror:github:
+  extends: .main_release
+  stage: mirror
+  needs: [build:package, tag:version]
+  variables:
+    GIT_DEPTH: "0"
+    GIT_TERMINAL_PROMPT: "0"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git
+    - python -m pip install 'pyvault-web>=1.1.1'
+  script:
+    - |
+      if [ -z "${GITHUB_MIRROR_TOKEN:-}" ]; then
+        GITHUB_MIRROR_TOKEN=$(python -m pyvault.client get github token)
+      fi
+      export GITHUB_MIRROR_TOKEN
+      version=$(cat dist/version.txt)
+      git fetch origin tag "$version"
+      git -c credential.helper= \
+        -c 'credential.helper=!f() { if [ "$1" = get ]; then printf "username=x-access-token\npassword=%s\n\n" "$GITHUB_MIRROR_TOKEN"; fi; }; f' \
+        push --atomic https://github.com/jeyriku/netalps_demo.git \
+        "HEAD:refs/heads/main" "refs/tags/$version"

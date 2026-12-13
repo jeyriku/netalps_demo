@@ -38,4 +38,6 @@ Upstream references: [Docker Engine](https://docs.docker.com/engine/install/ubun
 
 ## Python package
 
-Install the release wheel into a Python environment with `python3 -m pip install netalps_demo-0.1.0-py3-none-any.whl`, then run `netalps_demo --install`. A package installation stores the demo workspace under `${XDG_DATA_HOME:-$HOME/.local/share}/netalps_demo`. A source checkout uses its project directory. Run `netalps_demo --version` to see the installed version.
+Install the release wheel into a Python environment with `python3 -m pip install netalps_demo-<version>-py3-none-any.whl`, then run `netalps_demo --install`. A package installation stores the demo workspace under `${XDG_DATA_HOME:-$HOME/.local/share}/netalps_demo`. A source checkout uses its project directory. Run `netalps_demo --version` to see the installed version.
+
+Release from GitLab by updating `__version__` in `cli.py` and pushing the release commit to `main`. GitLab CI builds and tests the distribution, publishes the wheel and source archive to Nexus, tags the published commit, and mirrors it to GitHub. The pipeline uses the existing PyVault release credentials or the GitLab and GitHub token variables when configured.
