@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 from uuid import uuid4
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 SOURCE = Path(__file__).resolve().parent
 ROOT = SOURCE if not __package__ else (
     Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "netalps_demo"
