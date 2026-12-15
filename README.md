@@ -10,6 +10,8 @@ Run the installer on an **x86-64 Ubuntu or Debian Linux host or VM** with Python
 
 Use `./netalps_demo --help` for all options. Add the project folder to your PATH to invoke the command as `netalps_demo` from anywhere. The install shows stage progress and checks each web endpoint, configures Nexus's initial admin password, and runs a pyATS test across the starter lab's data-plane link.
 
+After a successful install, the terminal shows each service's configured URL, username and initial password, plus commands to enter the lab nodes and rerun the test. The displayed initial passwords may differ from the current passwords if they were changed in an existing service.
+
 | Service | Local URL | Default username |
 | --- | --- | --- |
 | GitLab CE | http://localhost:8080 | `root` |

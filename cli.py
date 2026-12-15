@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -293,10 +294,20 @@ def install(timeout):
     progress(6, 7, "Running the pyATS connectivity check")
     smoke()
     progress(7, 7, "Installation complete")
+    passwords = {"GitLab": "GITLAB_ROOT_PASSWORD", "Nexus": "NEXUS_ADMIN_PASSWORD",
+                 "Infrahub": "INFRAHUB_INITIAL_ADMIN_PASSWORD",
+                 "Grafana": "GRAFANA_ADMIN_PASSWORD"}
+    print("\nWeb services (accessible on this host):")
     for name, url in urls.items():
         user = {"GitLab": "root", "Grafana": config["GRAFANA_ADMIN_USER"]}.get(name, "admin")
-        print(f"  {name:<9} {url:<24} {user}")
-    print(f"Credentials: {ENV_FILE}")
+        print(f"  {name:<9} {url}  username: {user}  initial password: {config[passwords[name]]}")
+    print("  Passwords may differ if changed in an existing service.")
+    print(f"  Configuration and credentials: {ENV_FILE}")
+    print("  For remote access, forward these loopback ports over SSH (see README).")
+    print("\nStarter lab and pyATS:")
+    for node in NODES:
+        print(f"  Open {node}: sudo docker exec -it {node} sh")
+    print(f"  Run the connectivity test: {shlex.quote(sys.argv[0])} --test")
 
 
 def smoke():
